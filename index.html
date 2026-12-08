@@ -295,10 +295,12 @@
     <p class="builder-size" id="builderSize"></p>
 
     <div id="builderModeWrap">
-      <p class="builder-sec" id="builderModeLabel">Como você quer?</p>
-      <div class="seg" id="builderModeSeg" role="group" aria-label="Inteira ou meio a meio">
-        <button type="button" id="modeWhole">Inteira</button>
-        <button type="button" id="modeHalf">Meio a meio</button>
+      <div id="modeControls">
+        <p class="builder-sec" id="builderModeLabel">Como você quer?</p>
+        <div class="seg" id="builderModeSeg" role="group" aria-label="Inteira ou meio a meio">
+          <button type="button" id="modeWhole">Inteira</button>
+          <button type="button" id="modeHalf">Meio a meio</button>
+        </div>
       </div>
       <div class="half-field" id="half1Wrap">
         <span class="half-label" id="half1Label">Sabor</span>
@@ -521,6 +523,7 @@ function extrasList(){
 }
 
 var builderEl = document.getElementById("builder");
+var modeControlsEl = document.getElementById("modeControls"); // controles Inteira/Meio a meio: só existem no fluxo da Grande
 var bState = null; // {sizeKey,sizeLabel,mode,flavors,extras:{name:price},promo}
 
 function renderFlavorList(listEl, flavors, selectedName, onPick){
@@ -564,15 +567,12 @@ function builderExtrasTotal(){
 }
 function refreshBuilder(){
   if(!bState) return;
-  var isBrotinho = bState.sizeKey === "brotinho";
-  if(isBrotinho) bState.mode = "inteira";
-  var modeLabel = document.getElementById("builderModeLabel");
-  var modeSeg = document.getElementById("builderModeSeg");
-  if(modeLabel) modeLabel.style.display = isBrotinho ? "none" : "";
-  if(modeSeg) modeSeg.style.display = isBrotinho ? "none" : "";
+  if(bState.sizeKey === "brotinho") bState.mode = "inteira";
   var isHalf = bState.mode === "meio";
-  document.getElementById("modeWhole").classList.toggle("on", !isHalf);
-  document.getElementById("modeHalf").classList.toggle("on", isHalf);
+  var mw = document.getElementById("modeWhole");
+  var mh = document.getElementById("modeHalf");
+  if(mw) mw.classList.toggle("on", !isHalf);
+  if(mh) mh.classList.toggle("on", isHalf);
   document.getElementById("half1Label").textContent = isHalf ? "Primeira metade" : "Sabor";
   document.getElementById("half2Wrap").hidden = !isHalf;
   document.getElementById("halfNote").hidden = !isHalf;
@@ -625,7 +625,15 @@ function openBuilder(opts){
     promoDetail: opts.promoDetail || ""
   };
   document.getElementById("builderSize").textContent = opts.sizeLabel;
-  document.getElementById("builderModeWrap").style.display = bState.promo ? "none" : "block";
+  var modeWrap = document.getElementById("builderModeWrap");
+  modeWrap.style.display = bState.promo ? "none" : "block";
+  // Brotinho NÃO tem meio a meio: os controles Inteira/Meio a meio são removidos
+  // da tela (não só escondidos). Eles só voltam no fluxo da Pizza Grande.
+  if(opts.sizeKey === "brotinho"){
+    if(modeControlsEl && modeControlsEl.parentNode) modeControlsEl.parentNode.removeChild(modeControlsEl);
+  } else if(modeControlsEl && !modeControlsEl.parentNode){
+    modeWrap.insertBefore(modeControlsEl, document.getElementById("half1Wrap"));
+  }
   if(bState.promo){
     document.getElementById("builderTitle").textContent = opts.flavorName;
   }
