@@ -295,8 +295,8 @@
     <p class="builder-size" id="builderSize"></p>
 
     <div id="builderModeWrap">
-      <p class="builder-sec">Como você quer?</p>
-      <div class="seg" role="group" aria-label="Inteira ou meio a meio">
+      <p class="builder-sec" id="builderModeLabel">Como você quer?</p>
+      <div class="seg" id="builderModeSeg" role="group" aria-label="Inteira ou meio a meio">
         <button type="button" id="modeWhole">Inteira</button>
         <button type="button" id="modeHalf">Meio a meio</button>
       </div>
@@ -564,6 +564,12 @@ function builderExtrasTotal(){
 }
 function refreshBuilder(){
   if(!bState) return;
+  var isBrotinho = bState.sizeKey === "brotinho";
+  if(isBrotinho) bState.mode = "inteira";
+  var modeLabel = document.getElementById("builderModeLabel");
+  var modeSeg = document.getElementById("builderModeSeg");
+  if(modeLabel) modeLabel.style.display = isBrotinho ? "none" : "";
+  if(modeSeg) modeSeg.style.display = isBrotinho ? "none" : "";
   var isHalf = bState.mode === "meio";
   document.getElementById("modeWhole").classList.toggle("on", !isHalf);
   document.getElementById("modeHalf").classList.toggle("on", isHalf);
@@ -609,7 +615,7 @@ function openBuilder(opts){
   bState = {
     sizeKey: opts.sizeKey,
     sizeLabel: opts.sizeLabel,
-    mode: opts.mode || "inteira",
+    mode: opts.sizeKey === "brotinho" ? "inteira" : (opts.mode || "inteira"),
     flavors: flavors,
     half1: first,
     half2: secondDefault,
@@ -661,15 +667,14 @@ function confirmBuilder(withExtras){
   closeBuilder();
 }
 document.getElementById("modeWhole").addEventListener("click", function(){ if(bState){ bState.mode = "inteira"; refreshBuilder(); } });
-document.getElementById("modeHalf").addEventListener("click", function(){ if(bState){ bState.mode = "meio"; refreshBuilder(); } });
+document.getElementById("modeHalf").addEventListener("click", function(){ if(bState && bState.sizeKey !== "brotinho"){ bState.mode = "meio"; refreshBuilder(); } });
 document.getElementById("builderClose").addEventListener("click", closeBuilder);
 document.getElementById("builderBg").addEventListener("click", closeBuilder);
 document.getElementById("builderNoExtras").addEventListener("click", function(){ confirmBuilder(false); });
 document.getElementById("builderConfirm").addEventListener("click", function(){ confirmBuilder(true); });
 document.getElementById("halfBtn").addEventListener("click", function(){
-  if(currentView !== "grande" && currentView !== "brotinho") return;
-  var sizeLabel = currentView === "grande" ? "Grande 35cm • 8 fatias" : "Pizza Brotinho 25cm • 4 fatias pequenas";
-  openBuilder({ sizeKey: currentView, sizeLabel: sizeLabel, mode: "meio" });
+  if(currentView !== "grande") return;
+  openBuilder({ sizeKey: "grande", sizeLabel: "Grande 35cm • 8 fatias", mode: "meio" });
 });
 
 /* ---------- NAVEGAÇÃO POR PARTES ---------- */
@@ -703,7 +708,7 @@ function showView(view){
   var promo = document.getElementById("promoSemana");
   if(promo) promo.style.display = (view === "promocao" && !promoExpired) ? "block" : "none";
   var halfBar = document.getElementById("halfBar");
-  if(halfBar) halfBar.hidden = !(view === "grande" || view === "brotinho");
+  if(halfBar) halfBar.hidden = view !== "grande";
   home.hidden = true;
   sec.hidden = false;
   renderMenu();
